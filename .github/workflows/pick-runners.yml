@@ -1,0 +1,108 @@
+# Shared runner routing for every TechSavageWorks app.
+#
+# Each app's workflow calls this first and then sends each Windows job to the
+# runner it picks:
+#
+#   route:
+#     uses: TechSavageWorks/.github/.github/workflows/pick-runners.yml@main
+#     with:
+#       jobs: windows package          # Windows jobs in this run, most important first
+#       use-server: ${{ vars.USE_SERVER2025 }}
+#     secrets: inherit
+#   windows:
+#     needs: route
+#     runs-on: ${{ fromJSON(needs.route.outputs.runners).windows }}
+#
+# Rules:
+# - Pull requests from forks always get GitHub-hosted runners.
+# - With USE_SERVER2025 not 'true', every job gets GitHub-hosted runners.
+# - Otherwise each idle, online SERVER2025 runner takes one job, in the order
+#   given, and the rest go to GitHub-hosted runners, so nothing waits for the
+#   server while GitHub has room.
+# - Keys listed in hosted-only always get GitHub-hosted runners (for jobs that
+#   need tools SERVER2025 doesn't have yet, such as Visual Studio C++).
+# - Without the RUNNER_STATUS_TOKEN org secret (or if GitHub's API fails), it
+#   falls back to the old rule: every job on SERVER2025.
+name: Pick runners
+on:
+  workflow_call:
+    inputs:
+      jobs:
+        description: Space-separated keys of the Windows jobs to place, most important first.
+        type: string
+        required: true
+      use-server:
+        description: Pass vars.USE_SERVER2025 from the calling repository.
+        type: string
+        required: false
+        default: ''
+      hosted-only:
+        description: Space-separated job keys that must always run on GitHub-hosted runners.
+        type: string
+        required: false
+        default: ''
+      hosted-label:
+        description: GitHub-hosted runner label for jobs that don't get the server.
+        type: string
+        required: false
+        default: windows-latest
+    secrets:
+      RUNNER_STATUS_TOKEN:
+        required: false
+    outputs:
+      runners:
+        description: JSON object mapping each job key to its runs-on value.
+        value: ${{ jobs.pick.outputs.runners }}
+
+permissions: {}
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      runners: ${{ steps.pick.outputs.runners }}
+    steps:
+      - id: pick
+        shell: bash
+        env:
+          JOB_KEYS: ${{ inputs.jobs }}
+          USE_SERVER: ${{ inputs.use-server }}
+          HOSTED: ${{ inputs.hosted-label }}
+          HOSTED_ONLY: ${{ inputs.hosted-only }}
+          TRUSTED: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository }}
+          ORG: ${{ github.repository_owner }}
+          TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+        run: |
+          set -euo pipefail
+          server='["self-hosted","Windows","server2025"]'
+          hosted=$(jq -cn --arg h "$HOSTED" '$h')
+          if [ "$TRUSTED" != "true" ]; then
+            free=0; why="pull request from a fork"
+          elif [ "$USE_SERVER" != "true" ]; then
+            free=0; why="USE_SERVER2025 is off"
+          elif [ -z "${TOKEN:-}" ]; then
+            free=999; why="no RUNNER_STATUS_TOKEN, using SERVER2025 for every job"
+          elif body=$(curl -fsS --max-time 20 \
+                -H "Authorization: Bearer $TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "https://api.github.com/orgs/$ORG/actions/runners?per_page=100"); then
+            free=$(jq '[.runners[] | select(.status == "online" and (.busy | not) and any(.labels[]; .name == "server2025"))] | length' <<<"$body")
+            online=$(jq '[.runners[] | select(.status == "online" and any(.labels[]; .name == "server2025"))] | length' <<<"$body")
+            why="$free of $online SERVER2025 runners idle"
+          else
+            free=999; why="couldn't read runner status, using SERVER2025 for every job"
+          fi
+          echo "Routing: $why"
+          map='{}'; i=0
+          for key in $JOB_KEYS; do
+            if [[ " $HOSTED_ONLY " == *" $key "* ]]; then
+              target="$hosted"; where="GitHub ($HOSTED), needs tools SERVER2025 lacks"
+            elif [ "$i" -lt "$free" ]; then target="$server"; where="SERVER2025"; else target="$hosted"; where="GitHub ($HOSTED)"; fi
+            if [[ " $HOSTED_ONLY " != *" $key "* ]]; then i=$((i + 1)); fi
+            map=$(jq -c --arg k "$key" --argjson v "$target" '. + {($k): $v}' <<<"$map")
+            echo "  $key -> $where"
+            echo "- \`$key\` → $where" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "runners=$map" >> "$GITHUB_OUTPUT"
