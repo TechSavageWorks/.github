@@ -12,6 +12,22 @@ Takeover prompt: “Continue this PR from its latest pushed branch. Read the exi
 
 To reuse, copy this guide and `.github/workflows/cross-agent-handoff.yml` and link it in shared repo instructions. Verify a same-repo draft PR and a subsequent push before relying on it.
 
+## Make the next switch possible at any point
+
+Write the first checkpoint in the draft PR **before** a long implementation step. Refresh it after a decision that changes the approach, after each small pushed slice, and before a long build or test. If a check fails or a new blocker is found, update the checkpoint before investigating further. Don't wait for the user to request a handoff or for either assistant's usage limit to approach.
+
+Use one clearly labeled **Resume here** section in the PR. Preserve the original scope and review discussion; update only the current checkpoint. Keep it short, but leave enough for a new session to act:
+
+- **Goal and done criteria:** What behavior the user approved and what remains out of scope.
+- **Source:** PR, base, and exact pushed head. List any known work not yet pushed separately; the next session cannot use it.
+- **Decisions:** What approach was chosen and why; include rejected approaches if repeating them would waste time.
+- **Checks:** Exact commit, result, and link or command for each important check. Mark unrun checks as unrun; a green check for an older head is not evidence for the latest head.
+- **Next action:** One concrete next step, the files or tests it concerns, and any decision or access blocking it.
+
+Keep public checkpoint text limited to project-safe technical information. Never paste private conversations, private chat links, secrets, personal data, or customer details. If a detail cannot be recorded safely in the PR, leave a non-sensitive note that private context is needed and use an explicitly approved private location.
+
+A new assistant can start with just the app name if there is exactly one relevant in-flight PR: find that draft or open PR, read **Resume here**, compare its checkpoint SHA with the live head, then reconcile newer commits and CI before editing. If two branches match, ask which work item to take over instead of guessing. Do not assume that a handoff grants permission to merge, release, or change access.
+
 ## Install across TechSavageWorks apps
 
 After this workflow lands on the shared default branch, pin the shared revision in the app’s `.github/workflows/cross-agent-handoff.yml`:
