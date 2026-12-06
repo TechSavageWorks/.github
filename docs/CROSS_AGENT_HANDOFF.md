@@ -24,6 +24,8 @@ Use one clearly labeled **Resume here** section in the PR. Preserve the original
 - **Checks:** Exact commit, result, and link or command for each important check. Mark unrun checks as unrun; a green check for an older head is not evidence for the latest head.
 - **Next action:** One concrete next step, the files or tests it concerns, and any decision or access blocking it.
 
+**Cold-start check:** Read the checkpoint as if the previous chat were unavailable. A new assistant must be able to tell what the user asked for, what must stay unchanged, what state is actually saved, what the evidence proves, and what to do first. Include any prerequisite branch, environment, test data (non-sensitive), or dependency that changes that first step. If a user decision or failed attempt explains the current state, summarize it here instead of writing “see earlier chat.” If a claim depends on an older commit or a different environment, label it. A checkpoint that only points back to a chat is incomplete.
+
 Keep public checkpoint text limited to project-safe technical information. Never paste private conversations, private chat links, secrets, personal data, or customer details. If a detail cannot be recorded safely in the PR, leave a non-sensitive note that private context is needed and use an explicitly approved private location.
 
 ### Resume when the user just says “continue”
