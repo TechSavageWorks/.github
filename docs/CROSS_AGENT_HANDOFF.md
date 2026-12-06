@@ -38,6 +38,12 @@ Treat **continue**, **keep going**, or **resume** as a request to pick up the cu
 
 “Continue” resumes existing scope; it does not grant new release or access permissions.
 
+## Default for every new development project
+
+When starting work in a newly created, owned app repository, check for the shared handoff before implementation. If it is missing and repository onboarding is authorized, add the **Cross-agent development handoff** Actions template (or the identical pinned caller below) and a link here from the repository's agent instructions. Ensure both assistants read that guidance: use a shared AGENTS.md and have CLAUDE.md reference it, or link here from the project's existing Claude instructions without replacing them. Verify the caller and ordinary checks on the first draft PR. Do not change release settings or repo access.
+
+A workflow template is a starter, not automatic enrollment when a repository is created. Work outside GitHub should use the same standalone checkpoint fields in a durable workspace that both assistants are already authorized to read. Never move private notes into a public repo just to make the handoff work.
+
 ## Install across TechSavageWorks apps
 
 After this workflow lands on the shared default branch, pin the shared revision in the app’s `.github/workflows/cross-agent-handoff.yml`:
