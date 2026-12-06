@@ -26,7 +26,15 @@ Use one clearly labeled **Resume here** section in the PR. Preserve the original
 
 Keep public checkpoint text limited to project-safe technical information. Never paste private conversations, private chat links, secrets, personal data, or customer details. If a detail cannot be recorded safely in the PR, leave a non-sensitive note that private context is needed and use an explicitly approved private location.
 
-A new assistant can start with just the app name if there is exactly one relevant in-flight PR: find that draft or open PR, read **Resume here**, compare its checkpoint SHA with the live head, then reconcile newer commits and CI before editing. If two branches match, ask which work item to take over instead of guessing. Do not assume that a handoff grants permission to merge, release, or change access.
+### Resume when the user just says “continue”
+
+Treat **continue**, **keep going**, or **resume** as a request to pick up the current work without asking for an app name, PR number, or handoff link.
+
+1. Use the current conversation, project, or open task to identify the last unfinished work the user was directing. Prefer its existing branch, PR, or **Resume here** checkpoint. If the current context lacks one, look for an explicitly assigned unfinished item in available recent project history and locate its checkpoint on GitHub.
+2. Verify the live PR head and CI. If the checkpoint names an older commit, reconcile subsequent commits and checks before acting. Pick up the next unfinished step on the same work item; don't open a competing PR or repeat already verified work.
+3. If more than one item still fits, ask a short question naming the two or three candidates. Don't guess from the most recently updated repository or expect the user to find a link.
+
+“Continue” resumes existing scope; it does not grant new release or access permissions.
 
 ## Install across TechSavageWorks apps
 
