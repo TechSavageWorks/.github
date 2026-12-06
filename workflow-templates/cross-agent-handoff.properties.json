@@ -1,0 +1,4 @@
+{
+  "name": "Cross-agent development handoff",
+  "description": "Record safe GitHub checkpoints so Claude or ChatGPT can continue the current work."
+}
