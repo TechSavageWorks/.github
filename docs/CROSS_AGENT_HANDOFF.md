@@ -24,9 +24,19 @@ Use one clearly labeled **Resume here** section in the PR. Preserve the original
 - **Checks:** Exact commit, result, and link or command for each important check. Mark unrun checks as unrun; a green check for an older head is not evidence for the latest head.
 - **Next action:** One concrete next step, the files or tests it concerns, and any decision or access blocking it.
 
+**Cold-start check:** Read the checkpoint as if the previous chat were unavailable. A new assistant must be able to tell what the user asked for, what must stay unchanged, what state is actually saved, what the evidence proves, and what to do first. Include any prerequisite branch, environment, test data (non-sensitive), or dependency that changes that first step. If a user decision or failed attempt explains the current state, summarize it here instead of writing “see earlier chat.” If a claim depends on an older commit or a different environment, label it. A checkpoint that only points back to a chat is incomplete.
+
 Keep public checkpoint text limited to project-safe technical information. Never paste private conversations, private chat links, secrets, personal data, or customer details. If a detail cannot be recorded safely in the PR, leave a non-sensitive note that private context is needed and use an explicitly approved private location.
 
-A new assistant can start with just the app name if there is exactly one relevant in-flight PR: find that draft or open PR, read **Resume here**, compare its checkpoint SHA with the live head, then reconcile newer commits and CI before editing. If two branches match, ask which work item to take over instead of guessing. Do not assume that a handoff grants permission to merge, release, or change access.
+### Resume when the user just says “continue”
+
+Treat **continue**, **keep going**, or **resume** as a request to pick up the current work without asking for an app name, PR number, or handoff link.
+
+1. Use the current conversation, project, or open task to identify the last unfinished work the user was directing. Prefer its existing branch, PR, or **Resume here** checkpoint. If the current context lacks one, look for an explicitly assigned unfinished item in available recent project history and locate its checkpoint on GitHub.
+2. Verify the live PR head and CI. If the checkpoint names an older commit, reconcile subsequent commits and checks before acting. Pick up the next unfinished step on the same work item; don't open a competing PR or repeat already verified work.
+3. If more than one item still fits, ask a short question naming the two or three candidates. Don't guess from the most recently updated repository or expect the user to find a link.
+
+“Continue” resumes existing scope; it does not grant new release or access permissions.
 
 ## Install across TechSavageWorks apps
 
