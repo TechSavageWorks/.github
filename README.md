@@ -1,12 +1,7 @@
 # TechSavageWorks shared workflows
 
-`pick-runners.yml` decides, for each Windows job in a run, whether it runs on
-the SERVER2025 self-hosted runners or on GitHub-hosted runners. Idle server
-runners are used first and everything else goes to GitHub, so jobs don't queue
-behind the server. Fork pull requests always use GitHub-hosted runners.
+For every new app, use the [app build routing standard](docs/APP_BUILD_ROUTING.md) in the first PR and the [cloud agent handoff](docs/CROSS_AGENT_HANDOFF.md) while developing. The **TechSavageWorks Windows CI (GitHub-hosted first)** starter is available from the organization's workflow templates.
 
-It reads runner status with the `RUNNER_STATUS_TOKEN` organization secret
-(a fine-grained token with only Organization > Self-hosted runners: Read).
-Without it, jobs fall back to SERVER2025 whenever `USE_SERVER2025` is `true`.
+The shared [runner selector](.github/workflows/pick-runners.yml) defaults to GitHub-hosted Windows and uses compatible, idle BUILDVM01 and BUILDVM02 runners only for observed hosted queue overflow. Fork PRs and jobs requiring an unsupported toolchain or an interactive desktop stay hosted. Missing runner-status access also keeps jobs hosted.
 
-Jobs that need tools SERVER2025 lacks (for example Visual Studio C++) are listed in `hosted-only`, so they always run on GitHub.
+Apply the standard to existing Windows jobs without changing app code, signing, visibility, or release triggers. See the guide for compatibility rules and onboarding.
