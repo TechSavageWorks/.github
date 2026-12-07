@@ -1,0 +1,65 @@
+name: Runner routing policy
+on:
+  pull_request:
+    paths: ['.github/workflows/pick-runners.yml', '.github/workflows/test-runner-routing.yml']
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Evaluate the actual router with mocked queue and runner responses
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          sed -n '/^        run: |$/,$p' .github/workflows/pick-runners.yml | tail -n +2 | sed 's/^          //' > "$tmp/router"
+          bash -n "$tmp/router"
+          cat > "$tmp/curl" <<'MOCK'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          url="${!#}"
+          case "$url" in
+            *'/repos/TechSavageWorks/example/actions/runs?status=queued&per_page=10') echo '{"workflow_runs":[{"id":123}]}' ;;
+            *'/repos/TechSavageWorks/example/actions/runs?status=in_progress&per_page=10') echo '{"workflow_runs":[]}' ;;
+            *'/repos/TechSavageWorks/example/actions/runs/123/jobs?per_page=50')
+              if [[ "$QUEUE" == unavailable ]]; then exit 22; fi
+              age=10; label=windows-latest
+              if [[ "$QUEUE" != fresh ]]; then age=120; fi
+              if [[ "$QUEUE" == different-image ]]; then label=ubuntu-latest; fi
+              jq -cn --arg label "$label" --arg date "$(date -u -d "$age seconds ago" +%FT%TZ)" '{jobs:[{status:"queued",labels:[$label],created_at:$date}]}' ;;
+            *'/orgs/TechSavageWorks/actions/runners?per_page=100')
+              if [[ "$VM" == unavailable ]]; then exit 22; fi
+              busy=false; old_status=online
+              if [[ "$VM" == busy ]]; then busy=true; fi
+              if [[ "$VM" == offline ]]; then old_status=offline; busy=true; fi
+              jq -cn --argjson busy "$busy" --arg old "$old_status" '{runners:[{name:"BUILDVM02-1",status:"online",busy:$busy,labels:[{name:"buildvm02"}]},{name:"BUILDVM01-1",status:$old,busy:false,labels:[{name:"server2025"}]},{name:"SERVER2025",status:"online",busy:false,labels:[{name:"server2025"}]}]}' ;;
+            *) exit 23 ;;
+          esac
+          MOCK
+          chmod +x "$tmp/curl"
+          export PATH="$tmp:$PATH" API=https://api.github.com ORG=TechSavageWorks REPO=TechSavageWorks/example RUN_ID=999
+          export JOB_KEYS='first second hosted remainder' HOSTED=windows-latest HOSTED_ONLY=hosted NEXT_JOBS=first USE_SERVER=true
+          export GITHUB_STEP_SUMMARY="$tmp/summary" GITHUB_OUTPUT="$tmp/output"
+          check() {
+            local name=$1 queue=$2 vm=$3 trusted=$4 event=$5 token=$6 expected=$7
+            : > "$GITHUB_OUTPUT"
+            QUEUE="$queue" VM="$vm" TRUSTED="$trusted" EVENT="$event" TOKEN="$token" bash "$tmp/router"
+            jq -e --argjson expected "$expected" '. == $expected' <<<"$(sed -n 's/^runners=//p' "$GITHUB_OUTPUT")" >/dev/null
+            printf 'PASS %s\n' "$name"
+          }
+          cloud='{"first":"windows-latest","second":"windows-latest","hosted":"windows-latest","remainder":"windows-latest"}'
+          check normal fresh idle true push fixture "$cloud"
+          check both-vms backed-up idle true push fixture '{"first":"buildvm02","second":["self-hosted","Windows","server2025"],"hosted":"windows-latest","remainder":"windows-latest"}'
+          check second-vm-busy backed-up busy true push fixture '{"first":["self-hosted","Windows","server2025"],"second":"windows-latest","hosted":"windows-latest","remainder":"windows-latest"}'
+          check no-healthy-vm backed-up offline true push fixture "$cloud"
+          check no-token backed-up idle true push '' "$cloud"
+          check api-error backed-up unavailable true push fixture "$cloud"
+          check fork backed-up idle false pull_request fixture "$cloud"
+          check unsafe-trigger backed-up idle true workflow_run fixture "$cloud"
+          check unrelated-image different-image idle true push fixture "$cloud"
+          check queue-permission unavailable idle true push fixture "$cloud"
