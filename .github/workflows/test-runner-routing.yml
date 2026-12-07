@@ -1,7 +1,7 @@
 name: Runner routing policy
 on:
   pull_request:
-    paths: ['.github/workflows/pick-runners.yml', '.github/workflows/test-runner-routing.yml']
+    paths: ['.github/workflows/pick-runners.yml', '.github/workflows/test-runner-routing.yml', 'workflow-templates/hosted-first-windows-ci*']
 permissions:
   contents: read
 jobs:
@@ -63,3 +63,21 @@ jobs:
           check unsafe-trigger backed-up idle true workflow_run fixture "$cloud"
           check unrelated-image different-image idle true push fixture "$cloud"
           check queue-permission unavailable idle true push fixture "$cloud"
+      - name: Validate the organization starter and its metadata
+        shell: bash
+        run: |
+          ruby -ryaml -rjson - <<'RUBY'
+          source = File.read('workflow-templates/hosted-first-windows-ci.yml')
+          workflow = YAML.safe_load(source.gsub('$default-branch', 'main'))
+          metadata = JSON.parse(File.read('workflow-templates/hosted-first-windows-ci.properties.json'))
+          abort 'Missing template name' unless metadata.fetch('name').include?('GitHub-hosted first')
+          jobs = workflow.fetch('jobs')
+          route = jobs.fetch('route')
+          abort 'Unexpected routing workflow' unless route.fetch('uses') == 'TechSavageWorks/.github/.github/workflows/pick-runners.yml@main'
+          abort 'Unexpected permissions' unless workflow.fetch('permissions') == {'contents' => 'read'}
+          abort 'Missing Windows routing safeguards' unless route.fetch('with').fetch('buildvm02-jobs') == 'windows' && route.fetch('secrets').keys == ['RUNNER_STATUS_TOKEN']
+          windows = jobs.fetch('windows')
+          abort 'Build ignores routing' unless windows.fetch('needs') == 'route' && windows.fetch('runs-on').include?('needs.route.outputs.runners')
+          abort 'Missing real build contract' unless windows.fetch('steps').last.fetch('run').include?('scripts/ci/build-windows.ps1')
+          puts 'Organization Windows CI starter is valid.'
+          RUBY
