@@ -12,6 +12,10 @@ Takeover prompt: “Continue this PR from its latest pushed branch. Read the exi
 
 To reuse, copy this guide and `.github/workflows/cross-agent-handoff.yml` and link it in shared repo instructions. Verify a same-repo draft PR and a subsequent push before relying on it.
 
+## Set up CI for new apps
+
+In the first app PR, follow [the app build routing standard](APP_BUILD_ROUTING.md). Use GitHub-hosted as primary and compatible idle Windows build VMs only for overflow. Record the CI workflow, eligible jobs, and hosted-only exceptions in the first handoff. An app with an existing workflow should update that workflow instead of creating duplicate builds.
+
 ## Make the next switch possible at any point
 
 Write the first checkpoint in the draft PR **before** a long implementation step. Refresh it after a decision that changes the approach, after each small pushed slice, and before a long build or test. If a check fails or a new blocker is found, update the checkpoint before investigating further. Don't wait for the user to request a handoff or for either assistant's usage limit to approach.
