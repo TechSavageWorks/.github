@@ -1,6 +1,6 @@
 # Inline screenshot galleries for app READMEs
 
-Use this standard for new app repositories and when updating screenshots in an existing README. A reader should be able to see the app without leaving GitHub's repository page.
+Use this standard for new app repositories and when updating screenshots in an existing README. A reader should be able to see the app without leaving GitHub's repository page. This replaces the older 2×2 gallery convention where it appears in local repository standards; all other project requirements still apply.
 
 1. Keep one large hero image visible near the top when it adds value. Preserve existing branding, hero placement, and section anchors unless the project calls for a change.
 2. Under the existing **Screenshots** heading, use a labeled `<details>` panel for each additional screenshot. Its `<summary>` describes the screen or workflow. Clicking that label reveals the full-width image in place. Preserve existing useful captions and order.
