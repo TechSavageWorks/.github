@@ -1,6 +1,6 @@
 # Cloud agent handoffs
 
-GitHub is the shared record for Claude and Codex. No local install, provider API key, or chat export is needed.
+GitHub is the default shared entry point for app development in Claude and ChatGPT/Codex. Start in the app repository: read `CLAUDE.md` or `AGENTS.md`, then the active PR's **Resume here** section. The PR is the source of truth for current work; repository instructions explain how to find it and do not duplicate its status. Both assistants need their own authorized access to the repository, but no local install, provider API key, or chat export is needed.
 
 1. **Before editing:** Find the existing issue and PR. Record approved project scope and acceptance criteria in the issue or draft PR before implementation. Use one writer per branch, never main, and never force-push.
 2. **As you work:** Push a reviewed checkpoint after each meaningful change and before a long build or test. Use a draft PR for incomplete work. Record what changed, the exact commit, checks run (including failures or not run), blockers, and the next step in the PR or checkpoint commit. Report a blocked push immediately. Never bulk-stage a dirty checkout or commit secrets, transcripts, private data, or outputs.
@@ -26,11 +26,11 @@ Write the first checkpoint in the draft PR **before** a long implementation step
 
 Use one clearly labeled **Resume here** section in the PR. Preserve the original scope and review discussion; update only the current checkpoint. Keep it short, but leave enough for a new session to act:
 
-- **Goal and done criteria:** What behavior the user approved and what remains out of scope.
-- **Source:** PR, base, and exact pushed head. List any known work not yet pushed separately; the next session cannot use it.
-- **Decisions:** What approach was chosen and why; include rejected approaches if repeating them would waste time.
-- **Checks:** Exact commit, result, and link or command for each important check. Mark unrun checks as unrun; a green check for an older head is not evidence for the latest head.
-- **Next action:** One concrete next step, the files or tests it concerns, and any decision or access blocking it.
+- **Writer and scope:** Who is currently writing on this branch (or that it is available to take over), the approved goal, and what stays out of scope.
+- **Latest work:** What changed most recently, what remains open, and any decision the next writer needs.
+- **Exact source and checks:** PR, base, pushed head SHA, and check results with links or commands. Mark known unpushed work as unavailable to the next writer and label unrun or older-head checks accurately.
+- **Next action and blockers:** One concrete next step, relevant files or tests, and any input, access, or dependency blocking it.
+- **Release:** Who is responsible, which gates or approvals are still required, and whether it is uncut, building, or published. Only say published after verifying the release and link it. A handoff transfers context, not authority to merge or ship.
 
 **Cold-start check:** Read the checkpoint as if the previous chat were unavailable. A new assistant must be able to tell what the user asked for, what must stay unchanged, what state is actually saved, what the evidence proves, and what to do first. Include any prerequisite branch, environment, test data (non-sensitive), or dependency that changes that first step. If a user decision or failed attempt explains the current state, summarize it here instead of writing “see earlier chat.” If a claim depends on an older commit or a different environment, label it. A checkpoint that only points back to a chat is incomplete.
 
