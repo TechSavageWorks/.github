@@ -1,0 +1,8 @@
+{
+  "name": "TechSavageWorks Windows CI (GitHub-hosted first)",
+  "description": "Build first on GitHub-hosted Windows, with compatible build VMs as overflow only.",
+  "iconName": "octicon workflow",
+  "categories": [
+    "Continuous integration"
+  ]
+}
