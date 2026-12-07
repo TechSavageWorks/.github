@@ -1,0 +1,39 @@
+name: Windows CI
+
+on:
+  pull_request:
+    branches: [ $default-branch ]
+  push:
+    branches: [ $default-branch ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    uses: TechSavageWorks/.github/.github/workflows/pick-runners.yml@main
+    with:
+      jobs: windows
+      use-server: ${{ vars.WINDOWS_CI_HOSTED_ONLY == 'true' && 'false' || 'true' }}
+      buildvm02-jobs: windows
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
+  windows:
+    needs: route
+    runs-on: ${{ fromJSON(needs.route.outputs.runners).windows }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build and test the app
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Test-Path -LiteralPath 'scripts/ci/build-windows.ps1' -PathType Leaf)) {
+            throw 'Add the noninteractive scripts/ci/build-windows.ps1 build entry point before enabling this workflow.'
+          }
+          & .\scripts\ci\build-windows.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
