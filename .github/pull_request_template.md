@@ -2,6 +2,8 @@
 
 <!-- State the approved fix and what should stay unchanged. Keep project-specific release, testing, and security rules. -->
 
+Follow the [standing release rules](https://github.com/TechSavageWorks/.github/blob/main/docs/CROSS_AGENT_HANDOFF.md#standing-release-rules). For releases, record timings, verified artifacts and any post-publication documentation work below.
+
 ## Resume here
 
 - **Current writer:** <!-- Writing, waiting on an existing check, or available for takeover. One writer per task branch. -->

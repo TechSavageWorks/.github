@@ -1,5 +1,7 @@
 # Build routing for TechSavageWorks apps
 
+Apply the [standing release rules](CROSS_AGENT_HANDOFF.md#standing-release-rules) to every existing and new pipeline. Keep compatible steps together, run independent jobs in parallel and reuse only verified work. Finish and verify Windows publication before updating the tour, README, screenshots or demo.
+
 **Make this part of the first app PR.** For each new app, identify the supported Windows, Linux, and macOS build jobs before writing workflows. Use the shared `pick-runners.yml` for compatible noninteractive Windows jobs; keep Linux, macOS, interactive desktop tests, and jobs with unsupported toolchains on GitHub-hosted runners. Never invent a Windows job for an app that does not ship a Windows build.
 
 ## New Windows apps
