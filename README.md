@@ -2,7 +2,7 @@
 
 ## Start development here
 
-Claude and ChatGPT/Codex use GitHub as the shared starting point. Open the app repository, read `CLAUDE.md` or `AGENTS.md`, then open the active PR's **Resume here** checkpoint. To switch assistants, say **“Continue development”** in the same app context. They can continue the latest pushed work, not read one another's private chats or recover unpushed edits.
+Claude and ChatGPT/Codex use GitHub as the shared starting point. Open the app repository, read `CLAUDE.md` or `AGENTS.md`, then open the active PR's **Resume here** checkpoint. To switch chats or assistants, say **“Continue”** in the same task context, or name the fix if several are active. The assistant finds the checkpoint and checks whether the old work is still running first. Use the [default PR template](.github/pull_request_template.md) for a consistent handoff. They can continue the latest pushed work, not read one another's private chats or recover unpushed edits.
 
 ## App standards
 

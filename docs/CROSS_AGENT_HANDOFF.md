@@ -2,7 +2,7 @@
 
 GitHub is the default shared entry point for app development in Claude and ChatGPT/Codex. Start in the app repository: read `CLAUDE.md` or `AGENTS.md`, then the active PR's **Resume here** section. The PR is the source of truth for current work; repository instructions explain how to find it and do not duplicate its status. Both assistants need their own authorized access to the repository, but no local install, provider API key, or chat export is needed.
 
-1. **Before editing:** Find the existing issue and PR. Record approved project scope and acceptance criteria in the issue or draft PR before implementation. Use one writer per branch, never main, and never force-push.
+1. **Before editing:** Find the existing issue and PR. Record approved project scope and acceptance criteria in the issue or draft PR before implementation. Use one writer per task branch and a separate worktree or checkout for each active task. Never work on main, switch another writer’s checkout, or force-push.
 2. **As you work:** Push a reviewed checkpoint after each meaningful change and before a long build or test. Use a draft PR for incomplete work. Record what changed, the exact commit, checks run (including failures or not run), blockers, and the next step in the PR or checkpoint commit. Report a blocked push immediately. Never bulk-stage a dirty checkout or commit secrets, transcripts, private data, or outputs.
 3. **At takeover:** Read the latest PR head, checkpoint commits and exact-commit CI. Resume the same branch without repeating passed checks or opening a competing PR. Existing approval and release rules still apply.
 
@@ -24,7 +24,7 @@ In the first app PR, follow [the app build routing standard](APP_BUILD_ROUTING.m
 
 Write the first checkpoint in the draft PR **before** a long implementation step. Refresh it after a decision that changes the approach, after each small pushed slice, and before a long build or test. If a check fails or a new blocker is found, update the checkpoint before investigating further. Don't wait for the user to request a handoff or for either assistant's usage limit to approach.
 
-Use one clearly labeled **Resume here** section in the PR. Preserve the original scope and review discussion; update only the current checkpoint. Keep it short, but leave enough for a new session to act:
+Use one clearly labeled **Resume here** section in the PR. Start with the [organization PR template](../.github/pull_request_template.md); clients creating PRs via an API must fill these fields explicitly, and apps with their own template should preserve their existing review requirements. Preserve the original scope and review discussion; update only the current checkpoint. Keep it short, but leave enough for a new session to act:
 
 - **Writer and scope:** Who is currently writing on this branch (or that it is available to take over), the approved goal, and what stays out of scope.
 - **Latest work:** What changed most recently, what remains open, and any decision the next writer needs.
@@ -35,6 +35,15 @@ Use one clearly labeled **Resume here** section in the PR. Preserve the original
 **Cold-start check:** Read the checkpoint as if the previous chat were unavailable. A new assistant must be able to tell what the user asked for, what must stay unchanged, what state is actually saved, what the evidence proves, and what to do first. Include any prerequisite branch, environment, test data (non-sensitive), or dependency that changes that first step. If a user decision or failed attempt explains the current state, summarize it here instead of writing “see earlier chat.” If a claim depends on an older commit or a different environment, label it. A checkpoint that only points back to a chat is incomplete.
 
 Keep public checkpoint text limited to project-safe technical information. Never paste private conversations, private chat links, secrets, personal data, or customer details. If a detail cannot be recorded safely in the PR, leave a non-sensitive note that private context is needed and use an explicitly approved private location.
+
+### Continue after the old chat stops accepting messages
+
+A full chat is not proof that its running task or GitHub build stopped. Read the named task's checkpoint, branch head, and build/release activity without editing first. Keep separate, clearly titled work items for concurrent fixes in the same app.
+
+- If the old chat or build is still active, don't start a second writer, repeat the build, or publish a duplicate release. Adopt the existing result once it is available.
+- After the old writer has stopped or handed off, resume the same verified branch. Prefer the exact pushed checkpoint over assumptions from chat history.
+- If edits exist only in the original workspace, use that authorized checkout after the handoff. If it isn't accessible, say which work is missing; don't describe a new checkout as recovering it.
+- The user can say **“Continue”** in an unambiguous task, or name the fix if several are open. The assistant finds the checkpoint and handles the GitHub steps. The user doesn't need to find a URL or export a chat.
 
 ### Resume when the user just says “continue”
 
