@@ -12,6 +12,26 @@ Takeover prompt: “Continue this PR from its latest pushed branch. Read the exi
 
 To reuse, copy this guide and `.github/workflows/cross-agent-handoff.yml` and link it in shared repo instructions. Verify a same-repo draft PR and a subsequent push before relying on it.
 
+## Standing release rules
+
+These rules apply to every existing and future app, including work in progress, for maintainers and all assistants including Codex, Claude and Antigravity. Preserve supported platforms, release channels, required checks and permissions. This policy grants no new publishing authority.
+
+1. **Ship Windows first.** For Windows apps, build, sign, run required checks, publish and verify the Windows release before starting that release's tour, README, screenshots or demo. Schedule those updates and their checks separately after publication. Keep required release notes, signing, integrity and updater checks in the release path. Apply this sequence to the primary deliverable for apps without Windows builds. Preserve required cross-platform gates and finish every supported platform.
+2. **Reduce queue time.** Keep compatible consecutive steps on one runner to avoid repeated queues, setup and transfers. Follow the [runner routing standard](APP_BUILD_ROUTING.md). Preserve required isolation for signing and clean-machine tests.
+3. **Reuse verified work.** Build once per target and configuration. Test and publish the same signed bytes. Reuse a passing result only when policy permits and evidence matches all relevant inputs, including source, dependencies, toolchain, configuration, workflow, tests, platform and artifact digest where applicable. Rerun affected checks when inputs change or evidence is missing. Always perform required release-specific checks and verify live downloads and updater behavior after publication.
+4. **Cache dependencies and build tools.** Key caches by platform, architecture, pinned toolchain and dependency lockfiles or equivalent inputs. Separate trusted and untrusted caches. Exclude credentials, signing material and private data. Support clean builds on cache misses.
+5. **Parallelize independent work.** Run independent builds, tests and packaging concurrently within runner capacity. Respect dependencies, avoid duplicate signing and serialize publication per release channel. Never interrupt an active release to save time.
+
+Record queue, build, test, signing, publication and verification times in the release handoff with links to the commit and run. Distinguish a validation build from a signed, published and verified release. Aim for 5-8 minutes where realistic. This is a performance target, never a timeout or grounds to omit checks.
+
+### New app setup
+
+In the first PR, include this line in the root AGENTS.md and any independent assistant instructions so future revisions reach the app.
+
+> Follow the [shared development guide and standing release rules](https://github.com/TechSavageWorks/.github/blob/main/docs/CROSS_AGENT_HANDOFF.md#standing-release-rules) for every change and release.
+
+Review existing workflows against these rules when working on them. Resolve conflicts through normal review while keeping required protections in force.
+
 ## Set up the README for new apps
 
 Use the [inline screenshot gallery standard](README_SCREENSHOT_GALLERY.md) when the first real screenshots are ready. Keep the existing hero, feature tour, and release rules. If an app has no suitable screenshots, do not fabricate them.
