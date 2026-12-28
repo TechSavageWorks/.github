@@ -1,0 +1,50 @@
+name: Private names
+
+# Called by each repository. The caller passes its PRIVATE_NAME_PATTERNS secret;
+# the patterns are never stored in a repository or printed.
+on:
+  workflow_call:
+    secrets:
+      patterns:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Skip where GitHub gives no secrets
+        id: scope
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [[ "$HEAD_REPO" != "$GITHUB_REPOSITORY" || "$GITHUB_ACTOR" == 'dependabot[bot]' ]]; then
+            echo '::warning::Forks and Dependabot get no secrets, so private names were not checked. Check this pull request by hand.'
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.scope.outputs.run == 'true'
+        with:
+          path: source
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: steps.scope.outputs.run == 'true'
+        with:
+          repository: TechSavageWorks/.github
+          ref: main
+          path: shared
+          persist-credentials: false
+      - name: Check files, commit messages and the pull request
+        if: steps.scope.outputs.run == 'true'
+        env:
+          PRIVATE_NAME_PATTERNS: ${{ secrets.patterns }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 shared/scripts/check_private_names.py --tree source --log "$BASE..$HEAD" --event "$GITHUB_EVENT_PATH"

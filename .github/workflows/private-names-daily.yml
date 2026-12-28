@@ -1,0 +1,44 @@
+name: Private names, all public repositories
+
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/check_private_names.py', '.github/workflows/private-names*.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_private_names.py --self-test
+      - name: Check current files and recent pull request text
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PRIVATE_NAME_PATTERNS: ${{ secrets.PRIVATE_NAME_PATTERNS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          since=$(date -u -d '2 days ago' +%FT%TZ)
+          repos=$( { gh api --paginate 'orgs/TechSavageWorks/repos?type=public&per_page=100' --jq '.[] | .full_name' &&
+                     gh api --paginate 'users/TechSavage1989/repos?type=owner&per_page=100' --jq '.[] | .full_name'; } ) || exit 1
+          bad=0
+          for repo in $repos; do
+            echo "::group::$repo"
+            ok=1
+            git clone -q --depth 1 "https://github.com/$repo.git" "$RUNNER_TEMP/tree" &&
+              python3 scripts/check_private_names.py --tree "$RUNNER_TEMP/tree" || ok=0
+            rm -rf "$RUNNER_TEMP/tree"
+            gh api --paginate "repos/$repo/issues?state=all&since=$since&per_page=100" --jq '.[] | {title, body, html_url}' | jq -s . > "$RUNNER_TEMP/texts.json" &&
+              python3 scripts/check_private_names.py --texts "$RUNNER_TEMP/texts.json" || ok=0
+            echo '::endgroup::'
+            if [[ $ok == 0 ]]; then bad=1; echo "::error::$repo needs a look"; fi
+          done
+          exit $bad
