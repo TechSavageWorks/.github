@@ -1,5 +1,8 @@
 name: Private names, all public repositories
 
+# This log is public, so it names only the repository. Run
+# scripts/check_private_names.py on your own computer to see where.
+
 on:
   schedule:
     - cron: '23 9 * * *'
@@ -20,7 +23,7 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check_private_names.py --self-test
       - name: Check current files and recent pull request text
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name != 'pull_request'
         env:
           PRIVATE_NAME_PATTERNS: ${{ secrets.PRIVATE_NAME_PATTERNS }}
           GH_TOKEN: ${{ github.token }}
@@ -31,14 +34,12 @@ jobs:
                      gh api --paginate 'users/TechSavage1989/repos?type=owner&per_page=100' --jq '.[] | .full_name'; } ) || exit 1
           bad=0
           for repo in $repos; do
-            echo "::group::$repo"
             ok=1
             git clone -q --depth 1 "https://github.com/$repo.git" "$RUNNER_TEMP/tree" &&
-              python3 scripts/check_private_names.py --tree "$RUNNER_TEMP/tree" || ok=0
+              python3 scripts/check_private_names.py --tree "$RUNNER_TEMP/tree" > /dev/null || ok=0
             rm -rf "$RUNNER_TEMP/tree"
             gh api --paginate "repos/$repo/issues?state=all&since=$since&per_page=100" --jq '.[] | {title, body, html_url}' | jq -s . > "$RUNNER_TEMP/texts.json" &&
-              python3 scripts/check_private_names.py --texts "$RUNNER_TEMP/texts.json" || ok=0
-            echo '::endgroup::'
-            if [[ $ok == 0 ]]; then bad=1; echo "::error::$repo needs a look"; fi
+              python3 scripts/check_private_names.py --texts "$RUNNER_TEMP/texts.json" > /dev/null || ok=0
+            if [[ $ok == 0 ]]; then bad=1; echo "::error::$repo needs a look"; else echo "$repo: nothing found"; fi
           done
           exit $bad
