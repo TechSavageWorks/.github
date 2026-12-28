@@ -23,6 +23,7 @@ These rules apply to every existing and future app, including work in progress, 
 5. **Parallelize independent work.** Run independent builds, tests and packaging concurrently within runner capacity. Respect dependencies, avoid duplicate signing and serialize publication per release channel. Never interrupt an active release to save time.
 
 Record queue, build, test, signing, publication and verification times in the release handoff with links to the commit and run. Distinguish a validation build from a signed, published and verified release. Aim for 5-8 minutes where realistic. This is a performance target, never a timeout or grounds to omit checks.
+- Repositories are public. Never write a real customer, person, computer, domain, address or sign-in name from a report, log or screenshot in a file, commit, branch, pull request or release: use made-up ones (`example.com`, `192.0.2.x`, `SRV01`). `private-names.yml` checks each pull request and `private-names-daily.yml` checks every public repository; a new app calls the first one, as [NoCap does](https://github.com/TechSavageWorks/NoCap/blob/main/.github/workflows/private-names.yml).
 
 ### New app setup
 
